@@ -1,0 +1,78 @@
+BootStrap: docker
+From: continuumio/miniconda3:latest
+
+%labels
+    Author "Nathaniel Berney"
+    Version "1.0.0"
+    Description "PChemCever Microservice - PChemCever property prediction using PChemCever models"
+    HelpURL "https://github.com/NathanielBerney/PChemCever-Microservice"
+
+    
+%help
+    PChemCever Microservice Container
+
+    This container runs a FastAPI microservice for predicting BBB, GIA, TPSA, WLogP properties.
+
+    Usage:
+        singularity run pchemcever.sif
+        singularity run --env PORT=1800 pchemcever.sif
+        singularity shell pchemcever.sif
+    
+    Environment Variables:
+        PORT: Server port (default: 1800)
+        HOST: Server host (default: 0.0.0.0)
+        RELOAD: Enable auto-reload (default:true)
+
+%environment 
+    export PYTHONNOUSERSITE=1
+    export PATH="/opt/conda/bin:$PATH"
+    export PYTHONUNBUFFERED=1
+    export PYTHONPATH=/app
+    export PORT=10000
+    export HOST=0.0.0.0
+    export DOCKER_BUILDKIT=1
+    export CONDA_PREFIX=/opt/conda/envs/pchemcever_env
+
+%files
+    pchemcever_handler.py /app/pchemcever_handler.py
+    environment.yml /app/environment.yml
+    main.py /app/main.py
+    boiled_egg /app/pchemcever
+
+%post 
+    mkdir -p /app
+    apt-get update && apt-get install -y git
+
+    #Create conda environment from environment.yml
+    conda env create -f /app/environment.yml -y
+
+    . /opt/conda/etc/profile.d/conda.sh
+    conda activate pchemcever_env
+
+    #Clean conda cache to reduce image size
+    conda clean -afy
+
+%runscript
+    #!/bin/bash
+    . /opt/conda/etc/profile.d/conda.sh
+    conda activate pchemcever_env
+    cd /app || exit 1
+
+    #Set defaults if not provided
+    PORT=${PORT:-1800}
+
+    echo "========================================="
+    echo "PChemCever Microservice"
+    echo "========================================="
+    echo "Starting FastAPI server..."
+    echo "Port: $PORT"
+    echo "========================================="
+    echo ""
+
+    # Run uvicorn
+    python3 main.py "$@"
+
+%test
+    . /opt/conda/etc/profile.d/conda.sh
+    conda activate pchemcever_env
+    python3 -c "import fastapi; print('All dependencies installed successfully')"

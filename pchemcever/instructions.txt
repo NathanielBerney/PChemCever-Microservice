@@ -1,0 +1,3 @@
+Env File. chemprop38_env.yml
+Example Input: naturee.csv
+Script to run model: /p_chem_CEVR/logP/calc_des.py
