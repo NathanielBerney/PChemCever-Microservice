@@ -11,7 +11,7 @@ From: continuumio/miniconda3:latest
 %help
     PChemCever Microservice Container
 
-    This container runs a FastAPI microservice for predicting BBB, GIA, TPSA, WLogP properties.
+    This container runs a FastAPI microservice for predicting LogP and LogD properties, using XGB, RF, MLP and SVM methodology.
 
     Usage:
         singularity run pchemcever.sif
@@ -37,7 +37,7 @@ From: continuumio/miniconda3:latest
     pchemcever_handler.py /app/pchemcever_handler.py
     environment.yml /app/environment.yml
     main.py /app/main.py
-    boiled_egg /app/pchemcever
+    pchemcever /app/pchemcever
 
 %post 
     mkdir -p /app
